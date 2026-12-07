@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using this metadata."
+title: "Lean companion to Left and right truncation of two-digit primes"
+type: software
+authors:
+  - family-names: Cazzani
+    given-names: Dario
+version: 0.1.0
+license: MIT
