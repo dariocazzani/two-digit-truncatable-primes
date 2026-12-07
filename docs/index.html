@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore how left and right truncation change two-digit primes across bases.">
+  <title>Two-digit prime explorer</title>
+  <link rel="stylesheet" href="./explorer.css">
+  <script type="module" src="./explorer.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="./">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        Two-digit primes
+      </a>
+      <nav aria-label="Project links">
+        <a href="https://www.alphaxiv.org/abs/2612.two-digit-truncatable-primes">Paper <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/dariocazzani/two-digit-truncatable-primes/tree/f4a985a97d5b3cd572c8eb1f08874316a101341c">Lean code <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <h1>Two-digit prime explorer</h1>
+      <p>Delete the left digit or the right. Which way leaves more primes?</p>
+    </div>
+
+    <noscript><p>Enable JavaScript to use the base selector and number grid.</p></noscript>
+
+    <section class="lab" aria-label="Explore truncation by base">
+      <div class="lab-bar">
+        <div class="base-picker">
+          <label for="base">Base</label>
+          <select id="base"><option value="10">10</option></select>
+          <div id="presets" class="presets" role="group" aria-label="Example bases">
+            <button type="button" data-base="3" aria-pressed="false">3 <span>Tie</span></button>
+            <button type="button" data-base="10" aria-pressed="true">10 <span>Left wins</span></button>
+            <button type="button" data-base="11" aria-pressed="false">11 <span>Right wins</span></button>
+          </div>
+        </div>
+        <p id="result" class="result" aria-live="polite"></p>
+      </div>
+
+      <div class="lab-body">
+        <div class="matrix">
+          <div class="matrix-top">
+            <h2>Digit pairs</h2>
+            <p>Rows are first digits. Columns are last digits.</p>
+          </div>
+          <p id="grid-selection" class="grid-selection" aria-hidden="true"></p>
+          <div class="grid-scroll">
+            <table id="grid" aria-label="Two-digit numbers by first and last digit" aria-describedby="grid-hint"></table>
+          </div>
+          <p class="sr-only" id="grid-hint">Use the arrow keys to move between numbers.</p>
+          <ul class="legend" aria-label="Cell colors">
+            <li><span class="swatch right" aria-hidden="true">R</span> Right only</li>
+            <li><span class="swatch left" aria-hidden="true">L</span> Left only</li>
+            <li><span class="swatch both" aria-hidden="true">LR</span> Both</li>
+            <li><span class="swatch prime" aria-hidden="true">P</span> Prime, neither</li>
+            <li><span class="swatch composite"></span> Composite</li>
+          </ul>
+        </div>
+
+        <aside class="inspector" aria-labelledby="inspector-title">
+          <dl class="counts">
+            <div><dt>Left truncation</dt><dd id="left-count">—</dd></div>
+            <div><dt>Right truncation</dt><dd id="right-count">—</dd></div>
+          </dl>
+          <div class="selection" aria-live="polite">
+            <h2 id="inspector-title">Selected number</h2>
+            <p class="number"><span id="digits">—</span><sub id="number-base"></sub></p>
+            <p class="equation" id="equation"></p>
+            <p id="classification" class="classification"></p>
+
+            <dl class="truncations">
+              <div>
+                <dt>Delete the left digit</dt>
+                <dd id="left-detail"></dd>
+              </div>
+              <div>
+                <dt>Delete the right digit</dt>
+                <dd id="right-detail"></dd>
+              </div>
+            </dl>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <article class="paper">
+      <h2>From the paper</h2>
+      <div>
+        <p>The explorer counts exactly for each selected base. The paper asks what happens as the bases grow. It estimates how often right truncation has the larger count and gives two infinite families of bases where the winners differ.</p>
+        <p>The Lean companion checks the digit-counting identities and deductions from the paper’s prime-count estimates.</p>
+        <p class="byline">Left and right truncation of two-digit primes · Dario Cazzani</p>
+      </div>
+    </article>
+  </main>
+</body>
+</html>
