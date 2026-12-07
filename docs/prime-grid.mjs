@@ -7,10 +7,12 @@ export function digitLabel(digit) {
   return DIGITS[digit];
 }
 
-function isPrime(value) {
+export function isPrime(value) {
   if (value < 2) return false;
-  for (let divisor = 2; divisor * divisor <= value; divisor += 1) {
-    if (value % divisor === 0) return false;
+  if (value % 2 === 0 || value % 3 === 0) return value === 2 || value === 3;
+  // The remaining possible prime divisors are 1 or 5 modulo 6.
+  for (let divisor = 5; divisor * divisor <= value; divisor += 6) {
+    if (value % divisor === 0 || value % (divisor + 2) === 0) return false;
   }
   return true;
 }

@@ -1,0 +1,142 @@
+.margin-panel {
+  --margin-plot-height: 188px;
+  --margin-right: #386f55;
+  --margin-left: #536eaa;
+  --margin-tie: #66716a;
+  min-width: 0;
+  padding: 14px clamp(12px, 2vw, 24px) 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+  font-variant-numeric: tabular-nums;
+}
+
+.margin-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-bottom: 14px;
+}
+
+.margin-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.margin-legend > li { display: flex; align-items: center; gap: 5px; }
+.margin-legend > li::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--margin-tie);
+  content: "";
+}
+.margin-legend > .margin-legend-right::before { background: var(--margin-right); }
+.margin-legend > .margin-legend-left::before { background: var(--margin-left); }
+.margin-legend > .margin-legend-tie::before { border-radius: 50%; }
+
+.margin-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-height: 1.4em;
+  margin: 0;
+  font-size: 0.79rem;
+}
+.margin-view-outcome { color: var(--green); font-weight: 700; }
+.margin-view-counts { color: var(--muted); }
+
+.margin-chart {
+  display: grid;
+  grid-template-columns: 2.1rem minmax(0, 1fr);
+  align-items: start;
+}
+.margin-axis { position: relative; height: var(--margin-plot-height); margin-top: 8px; }
+.margin-tick {
+  position: absolute;
+  inset-inline-end: 8px;
+  translate: 0 -50%;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.margin-scroll { min-width: 0; overflow-x: auto; }
+.margin-bars {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(24px, 1fr);
+  gap: 2px;
+  width: 100%;
+  min-width: max-content;
+  padding-top: 8px;
+}
+
+.margin-guide {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  translate: 0 8px;
+  /* The labels below the bars are outside the axis. */
+  top: calc(var(--margin-offset) * var(--margin-plot-height));
+  border-top: 1px solid #e8ebe3;
+  pointer-events: none;
+}
+
+.margin-zero { border-color: #89988e; }
+
+.margin-bar {
+  position: relative;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  height: calc(var(--margin-plot-height) + 28px);
+  min-width: 24px;
+  padding: 0 0 4px;
+  border: 0;
+  border-radius: 5px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+.margin-bar:hover, .margin-bar:focus-visible { background: #eef3eb; }
+.margin-bar:focus-visible { outline-offset: -2px; }
+.margin-bar[aria-pressed="true"] {
+  color: var(--green);
+  background: #e5ede1;
+  font-weight: 760;
+}
+
+.margin-base { position: relative; }
+.margin-mark {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 22%;
+  top: calc((100% - 28px) * var(--margin-start-fraction));
+  height: calc((100% - 28px) * var(--margin-size-fraction));
+  border-radius: 3px 3px 0 0;
+  background: var(--margin-right);
+  pointer-events: none;
+}
+.margin-mark-left {
+  border-radius: 0 0 3px 3px;
+  background: var(--margin-left);
+}
+.margin-mark-tie {
+  inset-inline: 50% auto;
+  width: 5px;
+  height: 5px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--margin-tie);
+}

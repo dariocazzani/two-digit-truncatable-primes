@@ -6,6 +6,8 @@
   <meta name="description" content="Explore how left and right truncation change two-digit primes across bases.">
   <title>Two-digit prime explorer</title>
   <link rel="stylesheet" href="./explorer.css">
+  <link rel="stylesheet" href="./forest.css">
+  <link rel="stylesheet" href="./margin-plot.css">
   <script type="module" src="./explorer.mjs"></script>
 </head>
 <body>
@@ -25,25 +27,83 @@
   <main class="wrap">
     <div class="intro">
       <h1>Two-digit prime explorer</h1>
-      <p>Delete the left digit or the right. Which way leaves more primes?</p>
+      <p>Follow prime chains across bases and see where the two-digit winner changes.</p>
+      <nav class="jump-links" aria-label="Explore this page">
+        <a href="#forest">Truncation forest</a>
+        <a href="#base-plot">Base comparison</a>
+        <a href="#digit-grid">Digit grid</a>
+      </nav>
     </div>
 
     <noscript><p>Enable JavaScript to use the base selector and number grid.</p></noscript>
 
-    <section class="lab" aria-label="Explore truncation by base">
-      <div class="lab-bar">
-        <div class="base-picker">
-          <label for="base">Base</label>
-          <select id="base"><option value="10">10</option></select>
-          <div id="presets" class="presets" role="group" aria-label="Example bases">
-            <button type="button" data-base="3" aria-pressed="false">3 <span>Tie</span></button>
-            <button type="button" data-base="10" aria-pressed="true">10 <span>Left wins</span></button>
-            <button type="button" data-base="11" aria-pressed="false">11 <span>Right wins</span></button>
+    <section class="lab-bar workbench-controls" aria-label="Change the base for all three views">
+      <div class="base-picker">
+        <label for="base">Base</label>
+        <select id="base"><option value="10">10</option></select>
+        <div id="presets" class="presets" role="group" aria-label="Example bases">
+          <button type="button" data-base="3" aria-pressed="false">3 <span>Tie</span></button>
+          <button type="button" data-base="10" aria-pressed="true">10 <span>Left wins</span></button>
+          <button type="button" data-base="11" aria-pressed="false">11 <span>Right wins</span></button>
+        </div>
+      </div>
+      <p id="result" class="result" aria-live="polite"></p>
+    </section>
+
+    <section class="forest-panel" id="forest" aria-labelledby="forest-title">
+      <div class="forest-header">
+        <div>
+          <h2 id="forest-title">Truncation forest</h2>
+          <p>Every branch links a prime to what remains after deleting one digit.</p>
+        </div>
+        <div class="forest-controls">
+          <div class="forest-modes" id="forest-modes" role="group" aria-label="Side to truncate">
+            <button type="button" data-direction="right" aria-pressed="true">Remove right</button>
+            <button type="button" data-direction="left" aria-pressed="false">Remove left</button>
+          </div>
+          <label for="forest-depth">Depth</label>
+          <select id="forest-depth">
+            <option value="2">2 digits</option>
+            <option value="3">3 digits</option>
+            <option value="4">4 digits</option>
+            <option value="5" selected>5 digits</option>
+          </select>
+        </div>
+      </div>
+      <div class="forest-body">
+        <div class="forest-stage">
+          <canvas role="img" aria-label="Truncation forest"></canvas>
+          <div class="forest-stage-bar">
+            <p id="forest-status"></p>
+            <div id="forest-view-controls" role="group" aria-label="Rotate the forest">
+              <button type="button" data-rotate="-1" aria-label="Rotate left">↶</button>
+              <button type="button" data-rotate="1" aria-label="Rotate right">↷</button>
+              <button type="button" data-rotate="reset">Reset view</button>
+            </div>
           </div>
         </div>
-        <p id="result" class="result" aria-live="polite"></p>
+        <aside class="forest-details" aria-label="Inspect the forest">
+          <h3>Truncation chain</h3>
+          <p>Drag to rotate. Select a dot or choose a prime below to trace its chain.</p>
+          <label for="forest-prime">Prime in this base</label>
+          <select id="forest-prime"></select>
+          <ol id="forest-chain" aria-live="polite" aria-label="From selected prime to root"></ol>
+          <h3>Primes by digit length</h3>
+          <dl id="forest-layers"></dl>
+          <p class="forest-convention">Left-truncation chains use nonzero digits.</p>
+        </aside>
       </div>
+    </section>
 
+    <section class="base-panel" id="base-plot" aria-labelledby="base-plot-title">
+      <div class="comparison-heading">
+        <h2 id="base-plot-title">Who wins in each base?</h2>
+        <p>Two-digit right count minus left count. Select a base to explore it.</p>
+      </div>
+      <div id="margin-plot"></div>
+    </section>
+
+    <section class="lab grid-panel" id="digit-grid" aria-label="Explore individual two-digit numbers">
       <div class="lab-body">
         <div class="matrix">
           <div class="matrix-top">

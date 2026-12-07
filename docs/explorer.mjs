@@ -1,8 +1,12 @@
 import { MIN_BASE, MAX_BASE, digitLabel, makePrimeGrid } from "./prime-grid.mjs";
+import { mountForest } from "./forest-view.mjs";
+import { mountMarginPlot } from "./margin-plot.mjs";
 
 const baseSelect = document.getElementById("base");
 const presets = document.getElementById("presets");
 const table = document.getElementById("grid");
+const setForestBase = mountForest(document.getElementById("forest"));
+const setPlotBase = mountMarginPlot(document.getElementById("margin-plot"), chooseBase);
 const fields = Object.fromEntries(
   ["result", "left-count", "right-count", "digits", "number-base", "equation",
     "classification", "grid-selection", "left-detail", "right-detail"].map((id) => [id, document.getElementById(id)]),
@@ -120,6 +124,8 @@ function chooseBase(base) {
     fields.result.textContent = winner + " wins · " + Math.max(grid.leftCount, grid.rightCount)
       + "–" + Math.min(grid.leftCount, grid.rightCount);
   }
+  setForestBase(base);
+  setPlotBase(base);
   renderGrid();
   const number = previous ?? { leading: 2, trailing: 9 };
   const carriedIndex = grid.cells.findIndex((cell) => cell.leading === number.leading
