@@ -28,10 +28,15 @@
     <div class="intro">
       <h1>Two-digit prime explorer</h1>
       <p>Follow prime chains across bases and see where the two-digit winner changes.</p>
-      <nav class="jump-links" aria-label="Explore this page">
+      <div class="intro-actions">
+        <a class="start-link" href="./walkthrough.html">Start the guided walkthrough <span aria-hidden="true">→</span></a>
+        <p>Follow one prime from a digit puzzle to the paper’s theorem.</p>
+      </div>
+      <nav class="jump-links" aria-label="Explore">
         <a href="#forest">Truncation forest</a>
         <a href="#base-plot">Base comparison</a>
         <a href="#digit-grid">Digit grid</a>
+        <a href="./sieve.html">Divisibility sieve</a>
       </nav>
     </div>
 
@@ -67,6 +72,10 @@
             <option value="3">3 digits</option>
             <option value="4">4 digits</option>
             <option value="5" selected>5 digits</option>
+            <option value="6">6 digits</option>
+            <option value="7">7 digits</option>
+            <option value="8">8 digits</option>
+            <option value="9">9 digits</option>
           </select>
         </div>
       </div>
@@ -74,10 +83,11 @@
         <div class="forest-stage">
           <canvas role="img" aria-label="Truncation forest"></canvas>
           <div class="forest-stage-bar">
-            <p id="forest-status"></p>
+            <p id="forest-status" role="status"></p>
             <div id="forest-view-controls" role="group" aria-label="Rotate the forest">
               <button type="button" data-rotate="-1" aria-label="Rotate left">↶</button>
               <button type="button" data-rotate="1" aria-label="Rotate right">↷</button>
+              <button type="button" data-rotate="top" aria-pressed="false">Top view</button>
               <button type="button" data-rotate="reset">Reset view</button>
             </div>
           </div>
@@ -87,6 +97,7 @@
           <p>Drag to rotate. Select a dot or choose a prime below to trace its chain.</p>
           <label for="forest-prime">Prime in this base</label>
           <select id="forest-prime"></select>
+          <button type="button" id="forest-deepest">Show deepest visible chain</button>
           <ol id="forest-chain" aria-live="polite" aria-label="From selected prime to root"></ol>
           <h3>Primes by digit length</h3>
           <dl id="forest-layers"></dl>

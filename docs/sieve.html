@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare which prime extensions survive each divisibility filter.">
+  <title>Prime extension sieve</title>
+  <link rel="stylesheet" href="./explorer.css">
+  <link rel="stylesheet" href="./sieve.css">
+  <script type="module" src="./sieve.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="./">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        Two-digit primes
+      </a>
+      <nav aria-label="Project links">
+        <a href="./walkthrough.html">Walkthrough</a>
+        <a id="sieve-explorer-link" href="./#forest">Explorer</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap sieve-page">
+    <section id="prime-sieve-lab" aria-labelledby="prime-sieve-title">
+      <header class="sieve-header">
+        <h1 id="prime-sieve-title">How a prime forest grows</h1>
+        <p>Follow both sides through the same divisibility filters.</p>
+      </header>
+      <div class="sieve-controls">
+        <label>Base <select id="sieve-base"><option selected>6</option><option>10</option><option>11</option><option>12</option></select></label>
+        <label>Growth step
+          <select id="sieve-length">
+            <option value="1">1 → 2 digits</option>
+            <option value="2" selected>2 → 3 digits</option>
+            <option value="3">3 → 4 digits</option>
+          </select>
+        </label>
+        <fieldset id="sieve-parents">
+          <legend>Starting primes</legend>
+          <label><input type="radio" name="sieve-parents" value="full" checked> Full forests</label>
+          <label><input type="radio" name="sieve-parents" value="shared"> Same parents</label>
+          <label id="sieve-linked-choice" hidden><input type="radio" name="sieve-parents" value="linked"> <span></span></label>
+        </fieldset>
+      </div>
+      <p id="sieve-linked-summary" class="sieve-linked-summary" hidden></p>
+      <div class="sieve-chart" role="group" aria-label="Extensions per starting prime">
+        <div class="sieve-chart-heading">
+          <div class="series-left"><strong>Add on left</strong><span id="sieve-left-parents"></span></div>
+          <p>Extensions<br>per starting prime</p>
+          <div class="series-right"><strong>Add on right</strong><span id="sieve-right-parents"></span></div>
+        </div>
+        <div class="sieve-steps" id="sieve-steps">
+          <div class="sieve-flow series-left" id="sieve-flow-left" aria-hidden="true"></div>
+          <div class="sieve-flow series-right" id="sieve-flow-right" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="sieve-insight">
+        <div aria-live="polite">
+          <strong id="sieve-insight-title"></strong>
+          <p id="sieve-insight-body"></p>
+        </div>
+        <button type="button" id="sieve-play">Run filters <span aria-hidden="true">▷</span></button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

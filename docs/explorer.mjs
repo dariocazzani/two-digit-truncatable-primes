@@ -107,9 +107,10 @@ function selectNumber(index, focus = false) {
   showTruncation(fields["right-detail"], cell.leading, cell.right, cell.prime);
 }
 
-function chooseBase(base) {
+function chooseBase(base, requestedPrime) {
   const previous = grid?.cells[selectedIndex];
   grid = makePrimeGrid(base);
+  const linkedIndex = grid.cells.findIndex((cell) => cell.prime && cell.value === requestedPrime);
   selectedIndex = -1;
   baseSelect.value = String(base);
   for (const preset of presets.querySelectorAll("button")) {
@@ -124,11 +125,11 @@ function chooseBase(base) {
     fields.result.textContent = winner + " wins · " + Math.max(grid.leftCount, grid.rightCount)
       + "–" + Math.min(grid.leftCount, grid.rightCount);
   }
-  setForestBase(base);
+  setForestBase(base, grid.cells[linkedIndex]);
   setPlotBase(base);
   renderGrid();
   const number = previous ?? { leading: 2, trailing: 9 };
-  const carriedIndex = grid.cells.findIndex((cell) => cell.leading === number.leading
+  const carriedIndex = linkedIndex >= 0 ? linkedIndex : grid.cells.findIndex((cell) => cell.leading === number.leading
     && cell.trailing === number.trailing);
   const exampleIndex = grid.cells.findIndex((cell) => cell.right !== cell.left);
   selectNumber(Math.max(0, carriedIndex < 0 ? exampleIndex : carriedIndex));
@@ -168,4 +169,15 @@ table.addEventListener("keydown", (event) => {
   if (index !== selectedIndex) selectNumber(index, true);
 });
 
-chooseBase(10);
+const parameters = new URLSearchParams(window.location.search);
+function decimalParameter(name) {
+  const value = parameters.get(name);
+  return /^\d+$/.test(value ?? "") ? Number(value) : undefined;
+}
+
+const linkedBase = decimalParameter("base");
+if (linkedBase >= MIN_BASE && linkedBase <= MAX_BASE) {
+  chooseBase(linkedBase, decimalParameter("prime"));
+} else {
+  chooseBase(10);
+}

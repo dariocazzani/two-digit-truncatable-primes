@@ -1,6 +1,7 @@
 import { digitLabel, isPrime, MAX_BASE, MIN_BASE } from "./prime-grid.mjs";
 
-export const MAX_DIGITS = 5;
+// Even in base 36, nine-digit values fit in JavaScript's safe integer range.
+export const MAX_DIGITS = 9;
 
 export function makeTruncationForest(base, direction, depth = MAX_DIGITS, nodeLimit = Infinity) {
   if (!Number.isInteger(base) || base < MIN_BASE || base > MAX_BASE) {

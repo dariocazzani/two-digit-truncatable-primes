@@ -4,15 +4,21 @@ const TAU = 2 * Math.PI;
 const MAX_DRAWN_PRIMES = 2500;
 const ROOT_COLORS = ["#9ce9b4", "#efd186", "#99c8ec", "#d5adea", "#f3aa92", "#8fe1d7"];
 const DEFAULT_VIEW = { yaw: -0.44, pitch: 0.31 };
+const TOP_PITCH = Math.PI / 2;
 
-function radius(level) {
-  return 0.48 + level * 0.47;
+function placeRings(levels) {
+  // Keep deeper forests within the same camera bounds as a five-level forest.
+  const span = levels.length - 1;
+  const spacing = 4 / Math.max(4, span);
+  return levels.map((_, level) => ({
+    radius: 0.48 + level * 0.47 * spacing,
+    y: (level - span / 2) * 0.83 * spacing,
+  }));
 }
 
-function layoutForest(levels) {
+function layoutForest(levels, rings) {
   const nodes = new Map();
   const children = new Map();
-  const center = (levels.length - 1) / 2;
 
   for (const level of levels) {
     for (const prime of level) {
@@ -22,12 +28,12 @@ function layoutForest(levels) {
   }
 
   function place(prime, level, angle, sector, color) {
-    const ring = radius(level);
+    const { radius, y } = rings[level];
     nodes.set(prime.value, {
       ...prime, level, color,
-      x: Math.cos(angle) * ring,
-      y: (level - center) * 0.83,
-      z: Math.sin(angle) * ring,
+      x: Math.cos(angle) * radius,
+      y,
+      z: Math.sin(angle) * radius,
     });
     const branches = children.get(prime.value) ?? [];
     branches.forEach((child, index) => {
@@ -71,24 +77,29 @@ export function mountForest(section) {
   const canvas = section.querySelector("canvas");
   const context = canvas.getContext("2d");
   const mode = section.querySelector("#forest-modes");
+  const directionButtons = mode.querySelectorAll("button[data-direction]");
   const depthSelect = section.querySelector("#forest-depth");
   const primeSelect = section.querySelector("#forest-prime");
+  const deepestButton = section.querySelector("#forest-deepest");
   const status = section.querySelector("#forest-status");
   const chain = section.querySelector("#forest-chain");
   const layers = section.querySelector("#forest-layers");
   const viewButtons = section.querySelector("#forest-view-controls");
+  const topViewButton = viewButtons.querySelector('[data-rotate="top"]');
 
   let base = 10;
   let direction = "right";
-  let levels = [];
+  let rings = [];
   let nodes = new Map();
   let projected = [];
   let selected = null;
+  let deepestPrime = null;
   let drag = null;
   let view = { ...DEFAULT_VIEW };
   let painting = false;
 
   function schedulePaint() {
+    topViewButton.setAttribute("aria-pressed", String(view.pitch === TOP_PITCH));
     if (!context || painting) return;
     painting = true;
     requestAnimationFrame(() => {
@@ -125,20 +136,18 @@ export function mountForest(section) {
     };
 
     context.lineWidth = 1;
-    context.strokeStyle = "rgba(173,225,204,.20)";
+    context.strokeStyle = view.pitch === TOP_PITCH ? "rgba(173,225,204,.44)" : "rgba(173,225,204,.20)";
     context.setLineDash([2, 6]);
-    levels.forEach((_, level) => {
-      const ring = radius(level);
-      const y = (level - (levels.length - 1) / 2) * 0.83;
+    for (const { radius, y } of rings) {
       context.beginPath();
       for (let step = 0; step <= 64; step += 1) {
         const angle = step / 64 * TAU;
-        const point = project({ x: Math.cos(angle) * ring, y, z: Math.sin(angle) * ring }, frame);
+        const point = project({ x: Math.cos(angle) * radius, y, z: Math.sin(angle) * radius }, frame);
         if (step === 0) context.moveTo(point.x, point.y);
         else context.lineTo(point.x, point.y);
       }
       context.stroke();
-    });
+    }
     context.setLineDash([]);
 
     const selectedPath = new Set();
@@ -213,8 +222,9 @@ export function mountForest(section) {
 
   function render() {
     const requestedDepth = Number(depthSelect.value);
-    levels = makeTruncationForest(base, direction, requestedDepth, MAX_DRAWN_PRIMES);
-    nodes = layoutForest(levels);
+    const levels = makeTruncationForest(base, direction, requestedDepth, MAX_DRAWN_PRIMES);
+    rings = placeRings(levels);
+    nodes = layoutForest(levels, rings);
     projected = [];
     const groups = document.createDocumentFragment();
     const stats = document.createDocumentFragment();
@@ -235,34 +245,45 @@ export function mountForest(section) {
     });
     primeSelect.replaceChildren(groups);
     layers.replaceChildren(stats);
-    primeSelect.disabled = nodes.size === 0;
+    deepestPrime = levels.findLast((level) => level.length)?.[0].value ?? null;
+    primeSelect.disabled = deepestPrime === null;
+    deepestButton.disabled = deepestPrime === null;
     canvas.setAttribute("aria-label", direction + " truncation forest, base " + base
       + ", " + nodes.size + " primes across " + levels.length + " digit levels.");
     status.textContent = nodes.size === 0 ? "This base has no one-digit prime roots."
       : "Base " + base + " · " + nodes.size + " primes";
     if (levels.length < requestedDepth) {
-      status.textContent += " · Showing " + levels.length + " of " + requestedDepth + " levels";
+      status.textContent += " · Display limit: " + levels.length + " of " + requestedDepth + " levels shown";
     }
-    const last = levels.findLast((level) => level.length);
-    selectPrime(nodes.has(selected) ? selected : last?.[0].value ?? null);
+    const firstEmpty = levels.findIndex((level) => level.length === 0);
+    if (firstEmpty > 0) {
+      status.textContent += " · No " + (firstEmpty + 1) + "-digit primes in this forest";
+    }
+    selectPrime(nodes.has(selected) ? selected : deepestPrime);
+  }
+
+  function setDirection(nextDirection) {
+    direction = nextDirection;
+    for (const button of directionButtons) {
+      button.setAttribute("aria-pressed", String(button.dataset.direction === direction));
+    }
   }
 
   mode.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-direction]");
     if (!button || button.dataset.direction === direction) return;
-    direction = button.dataset.direction;
-    for (const option of mode.querySelectorAll("button")) {
-      option.setAttribute("aria-pressed", String(option === button));
-    }
+    setDirection(button.dataset.direction);
     render();
   });
   depthSelect.addEventListener("change", render);
   primeSelect.addEventListener("change", () => selectPrime(Number(primeSelect.value)));
+  deepestButton.addEventListener("click", () => selectPrime(deepestPrime));
 
   viewButtons.addEventListener("click", (event) => {
     const action = event.target.closest("button[data-rotate]")?.dataset.rotate;
     if (!action) return;
     if (action === "reset") view = { ...DEFAULT_VIEW };
+    else if (action === "top") view.pitch = TOP_PITCH;
     else view.yaw += Number(action) * 0.24;
     schedulePaint();
   });
@@ -279,7 +300,7 @@ export function mountForest(section) {
     if (!drag.moved && Math.hypot(dx, dy) < 4) return;
     drag.moved = true;
     view.yaw = drag.yaw + dx * 0.009;
-    view.pitch = Math.max(-0.45, Math.min(0.83, drag.pitch + dy * 0.006));
+    view.pitch = Math.max(-0.45, Math.min(TOP_PITCH, drag.pitch + dy * 0.006));
     schedulePaint();
   });
   canvas.addEventListener("pointerup", (event) => {
@@ -302,8 +323,12 @@ export function mountForest(section) {
   canvas.addEventListener("lostpointercapture", () => { drag = null; });
   new ResizeObserver(schedulePaint).observe(canvas);
 
-  return (nextBase) => {
+  return (nextBase, linkedCell) => {
     base = nextBase;
+    if (linkedCell?.left || linkedCell?.right) {
+      selected = linkedCell.value;
+      setDirection(linkedCell.right ? "right" : "left");
+    }
     render();
   };
 }

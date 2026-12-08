@@ -1,0 +1,105 @@
+.sieve-page { padding-block: clamp(14px, 3.2vw, 36px); }
+#prime-sieve-lab {
+  --night: #10201d;
+  --edge: #37584a;
+  --text: #edf7ef;
+  --muted: #b2cbbf;
+  --left: #c3c9ff;
+  --right: #a8ecca;
+  --gold: #f3d38b;
+  --step: 64px;
+  color-scheme: dark;
+  color: var(--text);
+  background: radial-gradient(ellipse at 25% 13%, #21443a, transparent 58%), var(--night);
+  border: 1px solid var(--edge);
+  border-radius: 17px;
+  padding: clamp(14px, 3.2vw, 36px);
+  font: 14px/1.45 system-ui, sans-serif;
+}
+#prime-sieve-lab [hidden] { display: none !important; }
+#prime-sieve-lab h1 {
+  margin: 0;
+  font: 500 clamp(28px, 5vw, 49px)/1.03 Georgia, serif;
+  letter-spacing: -.05em;
+}
+#prime-sieve-lab p { margin: 0; color: var(--muted); }
+#prime-sieve-lab .sieve-header p { margin-top: 8px; }
+#prime-sieve-lab .sieve-controls {
+  display: flex; align-items: end; flex-wrap: wrap; gap: 10px 17px;
+  margin: 20px 0 18px;
+}
+#prime-sieve-lab .sieve-controls > label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
+#prime-sieve-lab select, #prime-sieve-lab button {
+  color: var(--text); background: #1c342c; border: 1px solid var(--edge);
+  border-radius: 7px; padding: 6px 9px; font: inherit;
+}
+#prime-sieve-lab button { cursor: pointer; }
+#prime-sieve-lab :is(select, button, input):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+#prime-sieve-lab fieldset {
+  margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 8px;
+}
+#prime-sieve-lab legend { padding: 0; margin-bottom: 4px; color: var(--muted); font-size: 12px; }
+#prime-sieve-lab fieldset label {
+  display: inline-flex; align-items: center; gap: 4px;
+  min-height: 32px; padding: 3px 9px; background: #1c342c; border: 1px solid var(--edge); border-radius: 7px;
+}
+#prime-sieve-lab fieldset input { margin: 0; accent-color: var(--gold); }
+#prime-sieve-lab .sieve-chart {
+  padding: 14px clamp(6px, 1.8vw, 18px) 9px;
+  border: 1px solid var(--edge); border-radius: 11px; background: #101e1b;
+}
+#prime-sieve-lab :is(.sieve-chart-heading, .sieve-steps) {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(113px, 0.55fr) minmax(0, 1fr);
+}
+#prime-sieve-lab .sieve-chart-heading { align-items: start; text-align: center; margin: 0 0 8px; }
+#prime-sieve-lab .sieve-chart-heading strong { font-size: clamp(13px, 2.4vw, 18px); display: block; }
+#prime-sieve-lab .sieve-chart-heading :is(span, p) { color: var(--muted); font-size: 11px; }
+#prime-sieve-lab .series-left { --series: var(--left); color: var(--series); }
+#prime-sieve-lab .series-right { --series: var(--right); color: var(--series); }
+#prime-sieve-lab .sieve-steps {
+  position: relative; grid-auto-rows: var(--step); isolation: isolate;
+}
+#prime-sieve-lab .sieve-flow {
+  grid-row: 1 / 5;
+  align-self: stretch;
+  opacity: .26; pointer-events: none; z-index: 0;
+  background: linear-gradient(180deg, var(--series), color-mix(in srgb, var(--series) 45%, transparent));
+}
+#prime-sieve-lab .sieve-flow.series-left {
+  grid-column: 1;
+  clip-path: polygon(100% 12.5%, calc(100% - var(--s0, 0%)) 12.5%, calc(100% - var(--s1, 0%)) 37.5%, calc(100% - var(--s2, 0%)) 62.5%, calc(100% - var(--s3, 0%)) 87.5%, 100% 87.5%);
+}
+#prime-sieve-lab .sieve-flow.series-right {
+  grid-column: 3;
+  clip-path: polygon(0 12.5%, var(--s0, 0%) 12.5%, var(--s1, 0%) 37.5%, var(--s2, 0%) 62.5%, var(--s3, 0%) 87.5%, 0 87.5%);
+}
+#prime-sieve-lab .sieve-value {
+  position: relative;
+  display: flex; align-items: center; gap: 7px; z-index: 1;
+  font-variant-numeric: tabular-nums; font-size: clamp(15px, 2.7vw, 27px); font-weight: 650;
+  user-select: none;
+}
+#prime-sieve-lab .sieve-value.series-left { grid-column: 1; flex-direction: row-reverse; }
+#prime-sieve-lab .sieve-value.series-right { grid-column: 3; }
+#prime-sieve-lab .sieve-value i { height: 1px; width: calc(var(--bar, 0%) * .72); background: var(--series); flex-shrink: 1; opacity: .55; }
+#prime-sieve-lab .sieve-value[data-active="true"] i { height: 2px; opacity: 1; }
+#prime-sieve-lab .sieve-value span { padding-inline: 3px; white-space: nowrap; background: #101e1bcc; border-radius: 3px; }
+#prime-sieve-lab .sieve-stage {
+  align-self: center; grid-column: 2; min-height: 34px; margin: 0 5px;
+  font-size: 12px; line-height: 1.2; font-weight: 600;
+}
+#prime-sieve-lab .sieve-stage[aria-pressed="true"] { border-color: var(--gold); background: #493e29; color: #ffe5ae; }
+#prime-sieve-lab .sieve-stage[data-revealed="false"] { opacity: .54; }
+#prime-sieve-lab .sieve-insight {
+  margin-top: 13px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  border-left: 2px solid var(--gold); background: #20372e; border-radius: 0 8px 8px 0; padding: 12px;
+}
+#prime-sieve-lab .sieve-insight p { margin-top: 4px; font-size: 13px; }
+#prime-sieve-lab #sieve-play { white-space: nowrap; background: #bceacb; border-color: #bceacb; color: #112b21; font-weight: 650; }
+@media (max-width: 480px) {
+  #prime-sieve-lab { --step: 61px; }
+  #prime-sieve-lab .sieve-value i { width: calc(var(--bar, 0%) * .42); }
+  #prime-sieve-lab .sieve-insight { grid-template-columns: minmax(0, 1fr); }
+  #prime-sieve-lab #sieve-play { justify-self: start; }
+}
+#prime-sieve-lab .sieve-linked-summary { margin: -7px 0 13px; font-size: 0.85rem; }

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Follow one prime from a digit puzzle to the exact counting argument and a theorem about truncatable primes.">
+  <title>Start here | Two-digit prime explorer</title>
+  <link rel="stylesheet" href="./explorer.css">
+  <link rel="stylesheet" href="./walkthrough.css">
+  <script type="module" src="./walkthrough.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="./">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        Two-digit primes
+      </a>
+      <nav aria-label="Project links">
+        <a href="./">Explorer</a>
+        <a href="https://www.alphaxiv.org/abs/2612.two-digit-truncatable-primes">Paper <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap walkthrough-page">
+    <section id="prime-proof-walkthrough" aria-labelledby="prime-proof-title">
+      <header class="proof-hero">
+        <nav aria-label="Walkthrough sections">
+          <a href="#proof-predict">Predict</a>
+          <a href="#proof-count">Count</a>
+          <a href="#proof-theorem">Read the theorem</a>
+        </nav>
+        <div id="proof-predict">
+          <div class="proof-eyebrow">Base 6 · Starting prime 25₆ = 17</div>
+          <h1 id="prime-proof-title">Which side keeps it prime?</h1>
+          <p>Add the digit <strong>2</strong> to the left or right of <strong>25₆</strong>. Pick the result you think is prime.</p>
+          <div class="proof-choices" role="group" aria-label="Predict which result is prime">
+            <button type="button" data-answer="left" aria-pressed="false">
+              <span class="choice-title">Add on left</span>
+              <span class="digit-tiles" aria-hidden="true"><i class="new-digit">2</i><i>2</i><i class="last-digit">5</i></span>
+              <span class="choice-result" aria-hidden="true"></span>
+              <span class="proof-sr">Predict that 225 in base 6 is prime</span>
+            </button>
+            <button type="button" data-answer="right" aria-pressed="false">
+              <span class="choice-title">Add on right</span>
+              <span class="digit-tiles" aria-hidden="true"><i>2</i><i>5</i><i class="new-digit last-digit">2</i></span>
+              <span class="choice-result" aria-hidden="true"></span>
+              <span class="proof-sr">Predict that 252 in base 6 is prime</span>
+            </button>
+          </div>
+          <p class="proof-reveal" id="proof-reveal" aria-live="polite" hidden></p>
+        </div>
+      </header>
+
+      <section id="proof-count" class="proof-count" aria-labelledby="proof-count-title">
+        <div class="proof-eyebrow">The paper’s exact counting step</div>
+        <h2 id="proof-count-title">The same prime in a row and a column</h2>
+        <div class="proof-count-layout">
+          <div>
+            <div id="proof-side" class="proof-toggle" role="group" aria-label="Which digit to keep">
+              <button type="button" data-side="right" aria-pressed="true">Keep leading digit</button>
+              <button type="button" data-side="left" aria-pressed="false">Keep trailing digit</button>
+            </div>
+            <div id="proof-kept" class="proof-toggle proof-digit-picker" role="group" aria-label="Choose a prime digit">
+              <span>Prime digit</span>
+              <button type="button" data-digit="2" aria-pressed="true">2</button>
+              <button type="button" data-digit="3" aria-pressed="false">3</button>
+              <button type="button" data-digit="5" aria-pressed="false">5</button>
+            </div>
+            <p class="proof-grid-key">Rows fix the leading digit. Columns fix the trailing digit.</p>
+            <table id="proof-grid" aria-label="Two-digit numbers in base 6, with leading digit in rows and trailing digit in columns"></table>
+            <p class="proof-legend"><span><i class="prime-swatch"></i> Prime</span><span><i class="selected-swatch"></i> 25₆, our starting prime</span></p>
+          </div>
+          <div class="proof-formulas">
+            <div id="proof-exact" class="proof-exact" aria-live="polite">
+              <h3 id="proof-count-label"></h3>
+              <p id="proof-count-example"></p>
+              <output id="proof-count-value"></output>
+              <p id="proof-count-total"></p>
+            </div>
+            <div id="proof-right-formula">
+              <math display="block" aria-label="R of b sums pi of b a plus b minus pi of b a, over prime digits a">
+                <mrow><mi>R</mi><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo>
+                  <munder><mo>∑</mo><mtext>prime digits a</mtext></munder>
+                  <mspace width="0.25em"></mspace>
+                  <mo stretchy="false">[</mo><mi>π</mi><mo stretchy="false">(</mo><mi>b</mi><mi>a</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo>
+                  <mo>−</mo><mi>π</mi><mo stretchy="false">(</mo><mi>b</mi><mi>a</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow>
+              </math>
+              <p>π(x) counts primes up to x. Both endpoints, ba and ba + b, are composite for a prime digit a. Each qualifying prime belongs to exactly one row.</p>
+            </div>
+            <div id="proof-left-formula" hidden>
+              <math display="block" aria-label="L of b sums C sub b of d over prime digits d">
+                <mrow><mi>L</mi><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mtext>prime digits d</mtext></munder>
+                  <mspace width="0.25em"></mspace><msub><mi>C</mi><mi>b</mi></msub><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo></mrow>
+              </math>
+              <p>C<sub>b</sub>(d) counts two-digit primes with remainder d upon division by b. Each one has one trailing digit, so it belongs to exactly one column.</p>
+            </div>
+            <p class="proof-proof-note">A two-digit prime contributes to both totals when both its digits are prime. Our 25₆ does exactly that.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="proof-theorem" class="proof-theorem" aria-labelledby="proof-theorem-title">
+        <div class="proof-eyebrow">Theorem 1 · Exactly two digits</div>
+        <h2 id="proof-theorem-title">How often does right truncation win?</h2>
+        <p>It wins in infinitely many bases. Its share of all bases tends to zero.</p>
+        <details>
+          <summary>Read the formula and follow the proof outline</summary>
+          <p>As X grows, the number of bases from 2 to X with R(b) &gt; L(b) is</p>
+          <math display="block" aria-label="e to minus Euler's constant over 2, times X over log log X, plus big O of X over log log X squared">
+            <mrow>
+              <mfrac><msup><mi>e</mi><mrow><mo>−</mo><mi>γ</mi></mrow></msup><mn>2</mn></mfrac>
+              <mfrac><mi>X</mi><mrow><mi mathvariant="normal">log</mi><mi mathvariant="normal">log</mi><mi>X</mi></mrow></mfrac>
+              <mo>+</mo><mi>O</mi><mo>(</mo>
+              <mfrac><mi>X</mi><msup><mrow><mo>(</mo><mi mathvariant="normal">log</mi><mi mathvariant="normal">log</mi><mi>X</mi><mo>)</mo></mrow><mn>2</mn></msup></mfrac><mo>)</mo>
+            </mrow>
+          </math>
+          <p>γ is Euler’s constant. The O term bounds the error by a constant times X/(log log X)² for large X. Divide by X to see the share, whose leading term tends to zero like 1/(log log X).</p>
+          <ol>
+            <li><strong>Estimate the two counts.</strong> The right-hand rows are short intervals. The left-hand columns are arithmetic progressions.</li>
+            <li><strong>Decide which count is larger.</strong> Control the errors finely enough to determine the sign for all but a small set of large bases.</li>
+            <li><strong>Count the bases with a right advantage.</strong> Use the sign comparison to estimate how often the inequality holds.</li>
+          </ol>
+          <p><a href="https://www.alphaxiv.org/abs/2612.two-digit-truncatable-primes" target="_blank" rel="noopener">Read the paper for the estimates and full proof ↗</a></p>
+        </details>
+      </section>
+      <nav class="proof-next" aria-label="Explore with this prime">
+        <h2>Follow 25₆ in the explorer</h2>
+        <div>
+          <a href="./sieve.html?base=6&amp;prime=17">Divisibility sieve <span aria-hidden="true">→</span></a>
+          <a href="./?base=6&amp;prime=17#forest">Truncation forest <span aria-hidden="true">→</span></a>
+          <a href="./?base=6&amp;prime=17#digit-grid">Digit grid <span aria-hidden="true">→</span></a>
+        </div>
+      </nav>
+    </section>
+  </main>
+</body>
+</html>

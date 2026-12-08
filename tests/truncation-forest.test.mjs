@@ -6,8 +6,8 @@ import { makeTruncationForest, MAX_DIGITS } from "../docs/truncation-forest.mjs"
 test("counts each displayed level in base ten", () => {
   const left = makeTruncationForest(10, "left");
   const right = makeTruncationForest(10, "right");
-  assert.deepEqual(left.map((level) => level.length), [4, 11, 39, 99, 192]);
-  assert.deepEqual(right.map((level) => level.length), [4, 9, 14, 16, 15]);
+  assert.deepEqual(left.map((level) => level.length), [4, 11, 39, 99, 192, 326, 429, 521, 545]);
+  assert.deepEqual(right.map((level) => level.length), [4, 9, 14, 16, 15, 12, 8, 5, 0]);
   assert.deepEqual(left[0], [2, 3, 5, 7].map((value) => ({ value, label: String(value), parent: null })));
   assert.ok(left.flat().every(({ label }) => !label.includes("0")));
 });
@@ -21,6 +21,15 @@ test("follows the selected truncation and renders higher digits", () => {
     makeTruncationForest(11, "right", 2)[1].find(({ value }) => value === 43),
     { value: 43, label: "3A", parent: 3 },
   );
+  const decimalRight = makeTruncationForest(10, "right", 9);
+  const chain = [73939133, 7393913, 739391, 73939, 7393, 739, 73, 7];
+  for (const [index, value] of chain.entries()) {
+    assert.deepEqual(decimalRight[7 - index].find((item) => item.value === value), {
+      value,
+      label: String(value),
+      parent: chain[index + 1] ?? null,
+    });
+  }
 });
 
 test("matches the existing two-digit grid in both directions on every base", () => {
@@ -52,7 +61,7 @@ test("enforces the node limit at complete levels", () => {
   assert.deepEqual(makeTruncationForest(10, "left", 5, 54), full.slice(0, 3));
   assert.deepEqual(makeTruncationForest(10, "left", 5, 53), full.slice(0, 2));
   assert.deepEqual(makeTruncationForest(10, "left", 5, 3), []);
-  assert.deepEqual(makeTruncationForest(36, "left", 5, 2500).map((level) => level.length), [11, 149, 1593]);
+  assert.deepEqual(makeTruncationForest(36, "left", 9, 2500).map((level) => level.length), [11, 149, 1593]);
   for (const limit of [0, -1, 2.5, "15", NaN, -Infinity]) {
     assert.throws(() => makeTruncationForest(10, "left", 5, limit), RangeError);
   }
