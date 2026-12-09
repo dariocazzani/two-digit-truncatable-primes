@@ -19,15 +19,12 @@ For an integer base $b\ge 2$, let $R(b)$ count the two-digit primes that leave a
 
 ### How often does right truncation win?
 
-As $X\to\infty$, the number of bases through $X$ where $R(b)>L(b)$ is
+As $X\to\infty$, the number of integer bases $2\le b\le X$ with $R(b)>L(b)$ is
 
-$$
-\begin{gathered}
-\#\{b\in\mathbb Z\mid 2\le b\le X,\ R(b)>L(b)\} \\
-=\frac{e^{-\gamma}}{2}\frac{X}{\log\log X}
+```math
+\frac{e^{-\gamma}}{2}\frac{X}{\log\log X}
 +O\!\left(\frac{X}{(\log\log X)^2}\right).
-\end{gathered}
-$$
+```
 
 Here $\gamma$ is Euler’s constant. The count grows without bound. Dividing by $X$ shows that the proportion of winning bases tends to zero at the rate $1/\log\log X$.
 
@@ -35,11 +32,11 @@ Here $\gamma$ is Euler’s constant. The count grows without bound. Dividing by 
 
 For every fixed $M>0$ and sufficiently large $B$, both counts are positive and the following holds for integer bases $b\in[B,2B)$ with at most $O_M(B/(\log B)^M)$ exceptions. Write $h=\log b$.
 
-$$
+```math
 \log\frac{R(b)}{L(b)}
 =-\log\frac{b}{\varphi(b)}
 +\frac{1}{2h^2}+\frac{9}{4h^3}+O_M(h^{-4}).
-$$
+```
 
 Euler’s totient $\varphi(b)$ counts the residue classes coprime to $b$. The totient term favors left truncation. The positive corrections favor right truncation. The sign of the log ratio tells you which side wins.
 
